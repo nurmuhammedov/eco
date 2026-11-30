@@ -145,6 +145,23 @@ export const REPORTS_GROUPS: ReportGroup[] = [
         reportType: 'MONTHLY',
       },
       {
+        id: 'rep-change-execution',
+        title: 'So‘rovlarning ijro muddati bo‘yicha umumiy hisobot',
+        icon: Clock,
+        url: '/reports/change-execution',
+        reportType: 'MONTHLY',
+        // The backend opens it and the next one to the chairman, regional heads (supervisors sign in as REGIONAL) and department heads
+        roles: [UserRoles.CHAIRMAN, UserRoles.REGIONAL, UserRoles.HEAD],
+      },
+      {
+        id: 'rep-inquiry-execution',
+        title: 'Murojaatlarning ijro muddati bo‘yicha umumiy hisobot',
+        icon: Clock,
+        url: '/reports/inquiry-execution',
+        reportType: 'MONTHLY',
+        roles: [UserRoles.CHAIRMAN, UserRoles.REGIONAL, UserRoles.HEAD],
+      },
+      {
         id: 'rep-appeal-status-duration',
         title: 'Arizalar holati va muddati bo‘yicha hisobot',
         icon: Clock,

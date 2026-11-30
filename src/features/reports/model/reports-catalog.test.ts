@@ -31,3 +31,36 @@ describe('the staff reports', () => {
     expect(staffReports(UserRoles.INSPECTOR)).toBeUndefined()
   })
 })
+
+const termReports = (role: UserRoles, isSupervisor = false) =>
+  filterReportGroups(role, isSupervisor)
+    .find((group) => group.id === 'terms')
+    ?.items.map((item) => item.url) ?? []
+
+describe('the execution reports of requests and inquiries', () => {
+  const EXECUTION_REPORTS = ['/reports/change-execution', '/reports/inquiry-execution']
+
+  it('follow the applications’ one for the roles the backend answers them for', () => {
+    const allowed: [UserRoles, boolean][] = [
+      [UserRoles.CHAIRMAN, false],
+      [UserRoles.HEAD, false],
+      [UserRoles.REGIONAL, false],
+      [UserRoles.REGIONAL, true],
+    ]
+
+    allowed.forEach(([role, isSupervisor]) => {
+      const urls = termReports(role, isSupervisor)
+      const at = urls.indexOf('/reports/appeal-execution')
+
+      expect(urls.slice(at + 1, at + 3)).toEqual(EXECUTION_REPORTS)
+    })
+  })
+
+  it('stay hidden from the roles it refuses', () => {
+    const refused = [UserRoles.MANAGER, UserRoles.INSPECTOR, UserRoles.PROCURATOR]
+
+    refused.forEach((role) => {
+      expect(termReports(role).filter((url) => EXECUTION_REPORTS.includes(url))).toEqual([])
+    })
+  })
+})

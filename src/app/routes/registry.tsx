@@ -39,6 +39,7 @@ const AttractionTypePage = lazy(() => import('@/pages/admin/attraction-type/page
 const CadastreAdd = lazy(() => import('@/features/cadastre-passport/ui/cadastre-add'))
 const CadastreDetail = lazy(() => import('@/features/cadastre-passport/ui/cadastre-detail'))
 const CadastrePassportReport = lazy(() => import('@/features/reports/ui/cadastre-passport-report'))
+const ChangeExecutionReport = lazy(() => import('@/features/reports/ui/change-execution'))
 const CraneReport = lazy(() => import('@/features/reports/ui/crane-report'))
 const CadastreList = lazy(() => import('@/features/cadastre-passport/ui/cadastre-list'))
 const CategoryTypeViewPage = lazy(() => import('@/pages/admin/inspection/category-type-view-page'))
@@ -70,6 +71,7 @@ const AttendancePage = lazy(() => import('@/features/attendance/ui/attendance-pa
 const AttendanceEmployeePage = lazy(() => import('@/features/attendance/ui/employee-page'))
 const MygovTasksPage = lazy(() => import('@/features/admin/mygov-tasks/ui/mygov-tasks-page'))
 const InquiriesStatusReport = lazy(() => import('@/features/reports/ui/inquiries-status'))
+const InquiryExecutionReport = lazy(() => import('@/features/reports/ui/inquiry-execution'))
 const InquiryAddPage = lazy(() => import('@/pages/inquiries/ui/inquiry-add'))
 const InquiryDetailPage = lazy(() => import('@/pages/inquiries/ui/inquiry-detail'))
 const InquiryListPage = lazy(() => import('@/features/inquiries/ui/inquiry-list'))
@@ -975,6 +977,18 @@ export const APP_ROUTES: AppRouteDefinition[] = [
     path: 'reports/appeal-execution',
     element: withSuspense(AppealExecutionReport),
     roles: [UserRoles.CHAIRMAN, UserRoles.HEAD, UserRoles.MANAGER, UserRoles.PROCURATOR, UserRoles.REGIONAL],
+  },
+  {
+    id: 'REPORT',
+    path: 'reports/change-execution',
+    element: withSuspense(ChangeExecutionReport),
+    roles: [UserRoles.CHAIRMAN, UserRoles.HEAD, UserRoles.REGIONAL],
+  },
+  {
+    id: 'REPORT',
+    path: 'reports/inquiry-execution',
+    element: withSuspense(InquiryExecutionReport),
+    roles: [UserRoles.CHAIRMAN, UserRoles.HEAD, UserRoles.REGIONAL],
   },
   {
     id: 'REPORT',
