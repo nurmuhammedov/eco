@@ -15,6 +15,8 @@ interface HfAppealFilesFieldsProps {
   categoryId: string
   /** An edit does not ask again for the identification card or the fee receipt. */
   requireMandatory?: boolean
+  /** An edit also shows what only the registered facility holds, so saving sends it back. */
+  isUpdate?: boolean
 }
 
 /**
@@ -22,9 +24,14 @@ interface HfAppealFilesFieldsProps {
  * it is driven by the field list rather than four hundred lines of repeated
  * JSX - which is also what kept the two HF forms from drifting apart.
  */
-export const HfAppealFilesFields = ({ form, categoryId, requireMandatory = true }: HfAppealFilesFieldsProps) => (
+export const HfAppealFilesFields = ({
+  form,
+  categoryId,
+  requireMandatory = true,
+  isUpdate = false,
+}: HfAppealFilesFieldsProps) => (
   <div className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2 2xl:grid-cols-3">
-    {HF_APPEAL_FILE_FIELDS.map((item) => {
+    {HF_APPEAL_FILE_FIELDS.filter((item) => isUpdate || !('updateOnly' in item)).map((item) => {
       const pathName = `hfAppealFilesDto.${categoryId}.${item.name}` as const
       const expiryName = 'expiry' in item ? (`hfAppealFilesDto.${categoryId}.${item.expiry}` as const) : undefined
 
@@ -46,7 +53,7 @@ export const HfAppealFilesFields = ({ form, categoryId, requireMandatory = true 
                     <InputFile
                       form={form}
                       name={field.name}
-                      accept={[FileTypes.PDF]}
+                      accept={'accept' in item ? [...item.accept] : [FileTypes.PDF]}
                       onRemove={
                         expiryName ? () => form.setValue(expiryName, undefined, { shouldValidate: true }) : undefined
                       }

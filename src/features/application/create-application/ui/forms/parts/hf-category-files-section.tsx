@@ -23,6 +23,8 @@ type HfCategoryForm = HfFilesForm & {
 interface HfCategoryFilesSectionProps<T extends HfCategoryForm, TSubmitted> {
   form: UseFormReturn<T, unknown, TSubmitted>
   requireMandatory?: boolean
+  /** Editing a registered facility, whose attachments include some registration never asks for */
+  isUpdate?: boolean
   /**
    * A record filed before the categories existed carries its attachments with
    * no category to hang them on. They belong to whichever single sector is
@@ -39,6 +41,7 @@ interface HfCategoryFilesSectionProps<T extends HfCategoryForm, TSubmitted> {
 export const HfCategoryFilesSection = <T extends HfCategoryForm, TSubmitted>({
   form: hfForm,
   requireMandatory = true,
+  isUpdate = false,
   unassignedFiles,
 }: HfCategoryFilesSectionProps<T, TSubmitted>) => {
   // RHF cannot resolve the section's field names on a form whose values are
@@ -199,7 +202,7 @@ export const HfCategoryFilesSection = <T extends HfCategoryForm, TSubmitted>({
             )}
           </div>
 
-          <HfAppealFilesFields form={form} categoryId={id} requireMandatory={requireMandatory} />
+          <HfAppealFilesFields form={form} categoryId={id} requireMandatory={requireMandatory} isUpdate={isUpdate} />
         </section>
       ))}
     </>

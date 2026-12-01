@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { FORM_ERROR_MESSAGES } from '@/shared/validation'
 import { checkExpiryDate } from '@/shared/lib/zod-helpers'
 import type { FileDto } from '@/shared/types'
+import { FileTypes } from '@/shared/components/common/file-upload/model/file-types'
 
 /**
  * One set of attachments per selected category. The appeal used to carry these
@@ -16,6 +17,13 @@ export interface HfAppealFileField {
   required?: boolean
   /** Paired expiry, enabled only once a file is attached. */
   expiry?: string
+  /** What the picker takes; a PDF when not given. */
+  accept?: readonly FileTypes[]
+  /**
+   * Held by the registered facility and sent back with an edit, but never asked
+   * for at registration, whose endpoint does not take it.
+   */
+  updateOnly?: boolean
 }
 
 export const HF_APPEAL_FILE_FIELDS = [
@@ -39,6 +47,14 @@ export const HF_APPEAL_FILE_FIELDS = [
     name: 'managerAttestationPath',
     label: 'Rahbar va muhandis-texnik xodimlarni sanoat xavfsizligi bo‘yicha attestatsiyadan o‘tkazilganligi',
     expiry: 'managerAttestationExpiryDate',
+  },
+  // MyGov sends these with its applications. The update endpoint replaces the
+  // whole set, so an edit that left them out would erase them.
+  {
+    name: 'photoPath',
+    label: 'Xavfli ishlab chiqarish obyektining umumiy ko‘rinishidagi fotosuratlar',
+    accept: [FileTypes.IMAGE, FileTypes.PDF],
+    updateOnly: true,
   },
 ] as const satisfies readonly HfAppealFileField[]
 
@@ -66,19 +82,22 @@ const optionalDate = () =>
     .nullable()
     .transform((value) => (value ? value : null))
 
-const buildShape = (requiredPaths: boolean) => {
+const buildShape = (isUpdate: boolean) => {
   const shape: Partial<Record<HfFilePathName, PathSchema> & Record<HfFileExpiryName, ExpirySchema>> = {}
 
   for (const item of HF_APPEAL_FILE_FIELDS) {
+    // Left out, the registration drops the key rather than sending what its endpoint does not take
+    if ('updateOnly' in item && !isUpdate) continue
+
     shape[item.name] =
-      'required' in item && requiredPaths
+      'required' in item && !isUpdate
         ? z.string({ required_error: FORM_ERROR_MESSAGES.required }).min(1, FORM_ERROR_MESSAGES.required)
         : optionalPath()
 
     if ('expiry' in item) shape[item.expiry] = optionalDate()
   }
 
-  // The loop above sets every key the list names
+  // The loop above sets every key the list names, bar the update-only ones at registration
   return shape as Record<HfFilePathName, PathSchema> & Record<HfFileExpiryName, ExpirySchema>
 }
 
@@ -90,10 +109,10 @@ const withExpiryChecks = <T extends z.ZodTypeAny>(schema: T) =>
   })
 
 /** Registration: the identification card and the fee receipt are mandatory. */
-export const hfAppealFilesSchema = withExpiryChecks(z.object(buildShape(true)))
+export const hfAppealFilesSchema = withExpiryChecks(z.object(buildShape(false)))
 
-/** Editing an existing facility does not repeat those two. */
-export const hfAppealFilesUpdateSchema = withExpiryChecks(z.object(buildShape(false)))
+/** Editing an existing facility does not repeat those two, and carries what only the facility holds. */
+export const hfAppealFilesUpdateSchema = withExpiryChecks(z.object(buildShape(true)))
 
 export const emptyHfAppealFiles = (): HfAppealFiles => {
   const values: HfAppealFiles = {}

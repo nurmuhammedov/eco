@@ -485,7 +485,12 @@ const RegisterIllegalHfForm = ({ onSubmit, isPending = false }: RegisterIllegalH
         </CardForm>
 
         <CardForm className="mb-5">
-          <HfCategoryFilesSection form={form} requireMandatory={!isUpdate} unassignedFiles={unassignedFiles} />
+          <HfCategoryFilesSection
+            form={form}
+            requireMandatory={!isUpdate}
+            isUpdate={isUpdate}
+            unassignedFiles={unassignedFiles}
+          />
         </CardForm>
 
         <Button type="submit" disabled={!ownerData && !isUpdate} loading={isPending || isSubmitPending}>
