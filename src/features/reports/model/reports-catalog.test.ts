@@ -64,3 +64,32 @@ describe('the execution reports of requests and inquiries', () => {
     })
   })
 })
+
+const kpiReports = (role: UserRoles, isSupervisor = false) =>
+  filterReportGroups(role, isSupervisor)
+    .find((group) => group.id === 'kpi')
+    ?.items.map((item) => item.url)
+
+describe('the KPI reports', () => {
+  const DEPARTMENTS = '/reports/kpi-departments'
+  const REGIONS = '/reports/kpi-regional'
+
+  it('give the chairman both the departments’ and the regions’ KPI', () => {
+    expect(kpiReports(UserRoles.CHAIRMAN)).toEqual([DEPARTMENTS, REGIONS])
+  })
+
+  it('give a regional head the regions’ KPI only, the one the backend answers for them', () => {
+    expect(kpiReports(UserRoles.REGIONAL)).toEqual([REGIONS])
+  })
+
+  it('keep a supervisor’s department KPI, which they may execute, next to the regions’', () => {
+    expect(kpiReports(UserRoles.REGIONAL, true)).toEqual([DEPARTMENTS, REGIONS])
+  })
+
+  it('leave the heads their department’s KPI and stay closed to the other roles', () => {
+    expect(kpiReports(UserRoles.HEAD)).toEqual([DEPARTMENTS])
+    expect(kpiReports(UserRoles.MANAGER)).toEqual([DEPARTMENTS])
+    expect(kpiReports(UserRoles.INSPECTOR)).toBeUndefined()
+    expect(kpiReports(UserRoles.PROCURATOR)).toBeUndefined()
+  })
+})

@@ -345,8 +345,8 @@ export const REPORTS_GROUPS: ReportGroup[] = [
         icon: Users,
         url: '/reports/kpi-regional',
         reportType: 'MONTHLY',
-        // Moved here from "Xodimlar"; still only for the chairman, as the backend answers it
-        roles: [UserRoles.CHAIRMAN, UserRoles.ADMIN],
+        // Moved here from "Xodimlar"; the backend answers it for the chairman and the regions, supervisors included
+        roles: [UserRoles.CHAIRMAN, UserRoles.ADMIN, UserRoles.REGIONAL],
       },
     ],
   },
@@ -420,10 +420,15 @@ export const filterReportGroups = (role: UserRoles, isSupervisor: boolean): Repo
     groups = groups.filter((group) => group.id !== 'employees')
   }
 
-  // Answered by the KPI service for the chairman and the roles that may execute a department's KPI
-  if (![UserRoles.CHAIRMAN, UserRoles.HEAD, UserRoles.MANAGER].includes(role) && !isSupervisor) {
+  // The departments' KPI is answered by the KPI service for the chairman and the roles that may
+  // execute a department's KPI; the regions' KPI by the backend, which also answers regional heads
+  if (![UserRoles.CHAIRMAN, UserRoles.HEAD, UserRoles.MANAGER, UserRoles.REGIONAL].includes(role)) {
     groups = groups.filter((group) => group.id !== 'kpi')
   }
+
+  // A regional head gets the regions' KPI only: the KPI service refuses them the departments' one,
+  // which a supervisor still gets for the department they may execute
+  const hidesDepartmentsKpi = role === UserRoles.REGIONAL && !isSupervisor
 
   // Kadastr pasportlari hisobotini backend rais, hudud boshlig‘i va bo‘lim boshlig‘iga ochadi.
   if (role !== UserRoles.CHAIRMAN && role !== UserRoles.REGIONAL && role !== UserRoles.HEAD) {
@@ -431,7 +436,12 @@ export const filterReportGroups = (role: UserRoles, isSupervisor: boolean): Repo
   }
 
   return groups
-    .map((group) => ({ ...group, items: group.items.filter((item) => !item.roles || item.roles.includes(role)) }))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => (!item.roles || item.roles.includes(role)) && !(hidesDepartmentsKpi && item.id === 'kpi-departments')
+      ),
+    }))
     .filter((group) => group.items.length > 0)
 }
 
