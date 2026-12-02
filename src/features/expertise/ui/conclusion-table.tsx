@@ -12,20 +12,18 @@ import { UserRoles } from '@/shared/types/user'
 import { useAuth } from '@/shared/hooks/use-auth'
 import { UploadCloud } from 'lucide-react'
 import type { ConclusionRow } from '@/entities/expertise/model/conclusion.types'
+import { conclusionFilters } from '@/features/expertise/model/conclusion-filters'
 
 export const ConclusionsTable = () => {
-  const {
-    paramsObject: { page = 1, size = 10, tab = 'ALL', periodType = 'CURRENT', ...rest },
-  } = useCustomSearchParams()
+  const { paramsObject } = useCustomSearchParams()
+  const { page = 1, size = 10, tab = 'ALL', periodType = 'CURRENT' } = paramsObject
   const { user } = useAuth()
   const [uploadId, setUploadId] = useState<string | null>(null)
   const navigate = useNavigate()
   const { data = [], isLoading } = usePaginatedData<ConclusionRow>('/conclusions', {
     page: page,
     size: size,
-    type: tab == 'ALL' ? null : tab,
-    periodType: tab === 'XD' ? periodType : 'CURRENT',
-    ...rest,
+    ...conclusionFilters(paramsObject),
   })
 
   const isOld = tab === 'XD' && periodType === 'OLD'

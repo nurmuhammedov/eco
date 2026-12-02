@@ -11,6 +11,8 @@ import { TabsLayout } from '@/shared/layouts'
 import { paramOneOf, paramText } from '@/shared/lib/url-params'
 import type { ConclusionCount } from '@/entities/expertise/model/conclusion.types'
 import { AccreditationStatus } from '@/entities/expertise/model/constants'
+import { ExportExcelButton } from '@/shared/components/common'
+import { conclusionFilters } from '@/features/expertise/model/conclusion-filters'
 
 const ExpertiseWidget = () => {
   const { paramsObject, addParams } = useCustomSearchParams()
@@ -43,6 +45,15 @@ const ExpertiseWidget = () => {
   const isExpiringSoon = status === AccreditationStatus.EXPIRING_SOON
 
   const showAddButton = status === AccreditationStatus.ACTIVE || isExpiringSoon
+
+  // Every page of what the list below shows: the open type, its period and the column filters
+  const exportButton = (
+    <ExportExcelButton
+      endpoint="/conclusions/export/excel"
+      fileName="Xulosalar"
+      params={conclusionFilters(paramsObject)}
+    />
+  )
 
   return (
     <div className="flex h-full flex-col gap-2 overflow-hidden">
@@ -104,7 +115,7 @@ const ExpertiseWidget = () => {
 
       <div className="flex flex-1 flex-col gap-2 overflow-hidden">
         <ConclusionTabs activeTab={tab} onTabChange={handleTabChange} counts={tabCounts} />
-        {tab === TabKey.XD && (
+        {tab === TabKey.XD ? (
           <TabsLayout
             activeTab={periodType === 'OLD' ? 'OLD' : 'CURRENT'}
             tabs={[
@@ -112,7 +123,10 @@ const ExpertiseWidget = () => {
               { id: 'OLD', name: 'Eski sanoat xavfsizligi deklaratsiyalari' },
             ]}
             onTabChange={(val) => addParams({ periodType: val }, 'page')}
+            action={exportButton}
           />
+        ) : (
+          <div className="flex justify-end">{exportButton}</div>
         )}
         <ConclusionsTable />
       </div>
