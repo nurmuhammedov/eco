@@ -3,9 +3,14 @@ import { UserRoles } from '@/shared/types/user'
 import { canUpdateRegistryType } from './can-update-registry'
 
 describe('canUpdateRegistryType', () => {
-  it('keeps devices, IRS and X-ray closed to their owners for now', () => {
-    expect(canUpdateRegistryType('CRANE', UserRoles.LEGAL)).toBe(false)
-    expect(canUpdateRegistryType('container', UserRoles.INDIVIDUAL)).toBe(false)
+  it('lets owners edit their devices, cranes and attractions included', () => {
+    expect(canUpdateRegistryType('CRANE', UserRoles.LEGAL)).toBe(true)
+    expect(canUpdateRegistryType('ATTRACTION', UserRoles.INDIVIDUAL)).toBe(true)
+    expect(canUpdateRegistryType('BOILER', UserRoles.LEGAL)).toBe(true)
+    expect(canUpdateRegistryType('container', UserRoles.INDIVIDUAL)).toBe(true)
+  })
+
+  it('keeps IRS and X-ray closed to their owners for now', () => {
     expect(canUpdateRegistryType('IRS', UserRoles.LEGAL)).toBe(false)
     expect(canUpdateRegistryType('XRAY', UserRoles.LEGAL)).toBe(false)
     expect(canUpdateRegistryType('XRAY', UserRoles.INDIVIDUAL)).toBe(false)

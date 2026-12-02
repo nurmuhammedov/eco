@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { UserRoles } from '@/shared/types/user'
 import { ApplicationCategory, ApplicationTypeEnum } from '../types/enums'
-import { getApplicationAccess, isCategoryClosed } from './application-access'
+import { APPLICATIONS_DATA } from '../constants/constants'
+import { getApplicationAccess, isCardDisabled, isCategoryClosed } from './application-access'
 
 describe('getApplicationAccess', () => {
-  it('keeps the device, IRS and X-ray applications closed for now', () => {
-    expect(getApplicationAccess(ApplicationTypeEnum.REGISTER_CRANE, UserRoles.LEGAL)).toBe('disabled')
+  it('opens the crane and attraction registrations to organisations and citizens', () => {
+    expect(getApplicationAccess(ApplicationTypeEnum.REGISTER_CRANE, UserRoles.LEGAL)).toBe('allowed')
+    expect(getApplicationAccess(ApplicationTypeEnum.REGISTER_ATTRACTION, UserRoles.LEGAL)).toBe('allowed')
+    expect(getApplicationAccess(ApplicationTypeEnum.REGISTER_CRANE, UserRoles.INDIVIDUAL)).toBe('allowed')
+    expect(getApplicationAccess(ApplicationTypeEnum.REGISTER_ATTRACTION, UserRoles.INDIVIDUAL)).toBe('allowed')
+  })
+
+  it('keeps the other device, IRS and X-ray applications closed for now', () => {
     expect(getApplicationAccess(ApplicationTypeEnum.REGISTER_BOILER, UserRoles.INDIVIDUAL)).toBe('disabled')
+    expect(getApplicationAccess(ApplicationTypeEnum.REGISTER_TANKER, UserRoles.LEGAL)).toBe('disabled')
     expect(getApplicationAccess(ApplicationTypeEnum.DEREGISTER_EQUIPMENT, UserRoles.LEGAL)).toBe('disabled')
     expect(getApplicationAccess(ApplicationTypeEnum.RE_REGISTER_EQUIPMENT, UserRoles.INDIVIDUAL)).toBe('disabled')
     expect(getApplicationAccess(ApplicationTypeEnum.REGISTER_IRS, UserRoles.LEGAL)).toBe('disabled')
@@ -36,9 +44,19 @@ describe('getApplicationAccess', () => {
   })
 })
 
+describe('isCardDisabled', () => {
+  it('leaves only the crane and attraction cards open among the devices', () => {
+    const openDeviceCards = APPLICATIONS_DATA.filter(
+      (item) => item.category === ApplicationCategory.EQUIPMENTS && !isCardDisabled(item)
+    ).map((item) => item.type)
+
+    expect(openDeviceCards).toEqual([ApplicationTypeEnum.REGISTER_CRANE, ApplicationTypeEnum.REGISTER_ATTRACTION])
+  })
+})
+
 describe('isCategoryClosed', () => {
   it('names the tabs taken out of the grid', () => {
-    expect(isCategoryClosed(ApplicationCategory.EQUIPMENTS)).toBe(true)
+    expect(isCategoryClosed(ApplicationCategory.EQUIPMENTS)).toBe(false)
     expect(isCategoryClosed(ApplicationCategory.IRS)).toBe(true)
     expect(isCategoryClosed(ApplicationCategory.XRAY)).toBe(true)
     expect(isCategoryClosed(ApplicationCategory.HF)).toBe(false)

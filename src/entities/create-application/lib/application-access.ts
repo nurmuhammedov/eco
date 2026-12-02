@@ -24,18 +24,29 @@ const CATEGORIES_BY_ROLE: Partial<Record<UserRoles, ApplicationCategory[]>> = {
 }
 
 /** Whole categories closed for now; drop one from the list to open it again */
-const CLOSED_CATEGORIES: ApplicationCategory[] = [
-  ApplicationCategory.EQUIPMENTS,
-  ApplicationCategory.IRS,
-  ApplicationCategory.XRAY,
-]
+const CLOSED_CATEGORIES: ApplicationCategory[] = [ApplicationCategory.IRS, ApplicationCategory.XRAY]
+
+/**
+ * Categories open only in part for now, each with the applications it takes;
+ * its other cards show as unavailable. Drop a category to open all of it.
+ */
+const PARTLY_OPEN_CATEGORIES: Partial<Record<ApplicationCategory, ApplicationTypeEnum[]>> = {
+  // Of the devices, only cranes and attractions can be registered
+  [ApplicationCategory.EQUIPMENTS]: [ApplicationTypeEnum.REGISTER_CRANE, ApplicationTypeEnum.REGISTER_ATTRACTION],
+}
 
 /** A closed category keeps its tab out of the application grid */
 export const isCategoryClosed = (category: ApplicationCategory): boolean => CLOSED_CATEGORIES.includes(category)
 
 /** Temporarily unavailable: shown as such in the grid */
-export const isCardDisabled = (item: ApplicationCardItem): boolean =>
-  !!item.disabled || (!!item.category && isCategoryClosed(item.category))
+export const isCardDisabled = (item: ApplicationCardItem): boolean => {
+  if (item.disabled) return true
+  if (!item.category) return false
+
+  const openTypes = PARTLY_OPEN_CATEGORIES[item.category]
+
+  return isCategoryClosed(item.category) || (!!openTypes && !openTypes.includes(item.type))
+}
 
 /** Temporarily unavailable, both in the grid and by direct URL */
 export const isApplicationDisabled = (type: ApplicationTypeEnum): boolean =>
