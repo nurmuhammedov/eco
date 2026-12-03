@@ -17,9 +17,9 @@ import { API_ENDPOINTS } from '@/shared/api'
 import { paramText } from '@/shared/lib/url-params'
 
 /**
- * Appeals filed by applicants and registrations made by the committee's own staff are
- * two lists for now: the law does not yet let the committee register by application.
- * Once it does, both can become one list again with the mode filter back on it.
+ * Two lists split by the backend's appeal type group (see `appealListScope`): "Arizalar"
+ * holds HF, cranes and attractions, which the law lets be registered by application, and
+ * "Ro'yxatga olish" all the rest, which the committee's staff still register themselves.
  */
 export const ApplicationListPage = ({ mode }: { mode: RegistrationMode }) => {
   const navigate = useNavigate()
@@ -50,6 +50,15 @@ export const ApplicationListPage = ({ mode }: { mode: RegistrationMode }) => {
     if (isRegistration && (UserRoles.INSPECTOR === user?.role || UserRoles.MANAGER === user?.role)) {
       return (
         <Button onClick={() => navigate('/registrations/add')}>
+          <PlusCircle /> Ro‘yxatga olish
+        </Button>
+      )
+    }
+
+    // HF, cranes and attractions are registered from here, beside the applicants' appeals
+    if (!isRegistration && user?.role === UserRoles.INSPECTOR) {
+      return (
+        <Button onClick={() => navigate('/applications/inspector/add')}>
           <PlusCircle /> Ro‘yxatga olish
         </Button>
       )

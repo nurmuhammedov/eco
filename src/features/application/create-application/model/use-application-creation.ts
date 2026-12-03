@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { createPdf } from '@/shared/api/create-pdf'
 import { useNavigate } from 'react-router-dom'
+import { isRegisteredInAppealsEndpoint } from '@/entities/create-application/lib/application-access'
 
 /** The form values rendered into the document and sent along with its signature */
 export type ApplicationPayload = object
@@ -85,9 +86,10 @@ export function useApplicationCreation({ pdfEndpoint, onError, submitEndpoint }:
     onSuccess: ({ success }) => {
       if (success) {
         resetState()
-        // What the committee registers itself is not an appeal and lives in its own list
+        // What the committee registers itself is not an appeal and lives in its own list, except
+        // what the law now lets be registered by application, which "Arizalar" lists with the appeals
         const isRegistration = submitEndpoint.includes('/unofficial')
-        navigate(isRegistration ? '/registrations' : '/applications')
+        navigate(isRegistration && !isRegisteredInAppealsEndpoint(submitEndpoint) ? '/registrations' : '/applications')
         toast.success(isRegistration ? 'Muvaffaqqiyatli ro‘yxatga olindi' : 'Ariza muvaffaqqiyatli yuborildi')
       }
     },

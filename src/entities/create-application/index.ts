@@ -51,8 +51,16 @@ export * from './ui/application-card'
 export { CardForm } from './ui/application-form-card'
 export { ApplicationIcons } from './lib/application-icons'
 export { getApplicationByType } from './lib/get-application-by-type'
-export { getApplicationTitle, getAppealTypeFilterOptions, isKnownAppealType } from './lib/get-application-title'
-export { getApplicationAccess, isApplicationDisabled, isCategoryClosed } from './lib/application-access'
+export { getApplicationTitle, isKnownAppealType, toAppealTypeFilterOptions } from './lib/get-application-title'
+export type { AppealTypeOption } from './lib/get-application-title'
+export {
+  getApplicationAccess,
+  isApplicationDisabled,
+  isCardDisabled,
+  isCategoryClosed,
+  isRegisteredInAppeals,
+  isRegisteredInAppealsEndpoint,
+} from './lib/application-access'
 export { useApplicationFormConstants } from './constants/form-constants'
 
 //mutations

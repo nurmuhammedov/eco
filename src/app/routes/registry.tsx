@@ -47,6 +47,7 @@ const ConclusionDetail = lazy(() => import('@/pages/expertise/conclusion-detail-
 const CreateApplicationForm = lazy(() => import('@/pages/applications/ui/create-application-form'))
 const CreateApplicationGrids = lazy(() => import('@/pages/applications/ui/create-application-grids'))
 const CreateApplicationGridsIns = lazy(() => import('@/pages/applications/ui/create-application-grids-ins'))
+const CreateAppealRegistrationGrids = lazy(() => import('@/pages/applications/ui/create-appeal-registration-grids'))
 const RegistrationsPage = lazy(() => import('@/pages/applications/ui/registration-page'))
 const DashboardPage = lazy(() => import('@/pages/dashboard').then((m) => ({ default: m.DashboardPage })))
 const DeclarationDetailPage = lazy(() => import('@/pages/declarations/declaration-detail-page'))
@@ -338,7 +339,7 @@ export const APP_ROUTES: AppRouteDefinition[] = [
   {
     id: 'APPEAL',
     path: 'applications/inspector/add',
-    element: withSuspense(CreateApplicationGridsIns),
+    element: withSuspense(CreateAppealRegistrationGrids),
     roles: [UserRoles.INSPECTOR, UserRoles.MANAGER],
   },
   {

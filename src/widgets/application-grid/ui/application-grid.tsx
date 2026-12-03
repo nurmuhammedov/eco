@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react'
 import { MainCardsList } from './main-card-application'
 import TabsLayout from '@/shared/layouts/ui/tabs-layout'
-import { useApplicationGrid } from '../model/use-application-grid'
+import { type CardFilter, hasShownCards, useApplicationGrid } from '../model/use-application-grid'
 import ApplicationCard from '@/entities/create-application/ui/application-card'
 import {
   ACCREDITATION_APPLICATION_CATEGORY,
   APPLICATION_CATEGORIES,
   ApplicationCategory,
-  isCategoryClosed,
+  isCardDisabled,
 } from '@/entities/create-application'
 import { useAuth } from '@/shared/hooks/use-auth'
 import { UserRoles } from '@/shared/types/user'
@@ -31,13 +31,20 @@ const roleTabs = (role?: UserRoles) =>
         ? [...APPLICATION_CATEGORIES, ACCREDITATION_APPLICATION_CATEGORY]
         : APPLICATION_CATEGORIES
 
+/**
+ * An application that cannot be sent for now is left out rather than shown
+ * disabled, and so is a tab or a main card left with none (a closed category
+ * has every card disabled).
+ */
+const isCardAvailable: CardFilter = (card) => !isCardDisabled(card)
+
 export const ApplicationsGrid: React.FC = () => {
   const { user } = useAuth()
-  const tabs = useMemo(() => roleTabs(user?.role).filter((tab) => !isCategoryClosed(tab.id)), [user?.role])
+  const tabs = useMemo(() => roleTabs(user?.role).filter((tab) => hasShownCards(tab.id, isCardAvailable)), [user?.role])
   const openTabs = useMemo(() => tabs.map((tab) => tab.id), [tabs])
 
   const { activeTab, mainCards, selectedMainCard, handleMainCardSelect, handleChangeTab, displayedSubCards } =
-    useApplicationGrid(openTabs)
+    useApplicationGrid(openTabs, isCardAvailable)
 
   const hasMainCards = useMemo(() => mainCards.length > 0, [mainCards])
   const hasSubCards = useMemo(() => displayedSubCards.length > 0, [displayedSubCards])

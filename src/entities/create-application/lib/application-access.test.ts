@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { UserRoles } from '@/shared/types/user'
 import { ApplicationCategory, ApplicationTypeEnum } from '../types/enums'
 import { APPLICATIONS_DATA } from '../constants/constants'
-import { getApplicationAccess, isCardDisabled, isCategoryClosed } from './application-access'
+import {
+  getApplicationAccess,
+  isCardDisabled,
+  isCategoryClosed,
+  isRegisteredInAppeals,
+  isRegisteredInAppealsEndpoint,
+} from './application-access'
 
 describe('getApplicationAccess', () => {
   it('opens the crane and attraction registrations to organisations and citizens', () => {
@@ -62,5 +68,28 @@ describe('isCategoryClosed', () => {
     expect(isCategoryClosed(ApplicationCategory.HF)).toBe(false)
     expect(isCategoryClosed(ApplicationCategory.ACCREDITATION)).toBe(false)
     expect(isCategoryClosed(ApplicationCategory.ILLEGAL_IRS)).toBe(false)
+  })
+})
+
+describe('isRegisteredInAppeals', () => {
+  it('moves the inspectors’ HF, crane and attraction registrations to "Arizalar"', () => {
+    const moved = APPLICATIONS_DATA.filter((item) => isRegisteredInAppeals(item.type)).map((item) => item.type)
+
+    expect(moved.sort()).toEqual(
+      [
+        ApplicationTypeEnum.ILLEGAL_REGISTER_HF,
+        ApplicationTypeEnum.ILLEGAL_REGISTER_CRANE,
+        ApplicationTypeEnum.ILLEGAL_REGISTER_ATTRACTION,
+      ].sort()
+    )
+  })
+
+  it('knows their submissions by endpoint, and no other', () => {
+    expect(isRegisteredInAppealsEndpoint('/appeals/hf/unofficial')).toBe(true)
+    expect(isRegisteredInAppealsEndpoint('/appeals/equipment/unofficial/crane')).toBe(true)
+    expect(isRegisteredInAppealsEndpoint('/appeals/equipment/unofficial/attraction')).toBe(true)
+    expect(isRegisteredInAppealsEndpoint('/appeals/equipment/unofficial/boiler')).toBe(false)
+    expect(isRegisteredInAppealsEndpoint('/appeals/hf/unofficial/reregister')).toBe(false)
+    expect(isRegisteredInAppealsEndpoint('/appeals/xray/unofficial')).toBe(false)
   })
 })

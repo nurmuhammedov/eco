@@ -1,4 +1,5 @@
 import { UserRoles } from '@/shared/types/user'
+import { applicationConfigs } from '../constants/config'
 import { APPLICATIONS_DATA } from '../constants/constants'
 import { ApplicationCategory, ApplicationTypeEnum } from '../types/enums'
 import type { ApplicationCardItem } from '../types/types'
@@ -34,6 +35,23 @@ const PARTLY_OPEN_CATEGORIES: Partial<Record<ApplicationCategory, ApplicationTyp
   // Of the devices, only cranes and attractions can be registered
   [ApplicationCategory.EQUIPMENTS]: [ApplicationTypeEnum.REGISTER_CRANE, ApplicationTypeEnum.REGISTER_ATTRACTION],
 }
+
+/**
+ * The committee's own registrations of what the law now lets be registered by
+ * application (the backend's PRIMARY appeal group): they are made and listed
+ * under "Arizalar" with the applicants' appeals, no longer under "Ro'yxatga olish".
+ */
+const REGISTERED_IN_APPEALS: ApplicationTypeEnum[] = [
+  ApplicationTypeEnum.ILLEGAL_REGISTER_HF,
+  ApplicationTypeEnum.ILLEGAL_REGISTER_CRANE,
+  ApplicationTypeEnum.ILLEGAL_REGISTER_ATTRACTION,
+]
+
+export const isRegisteredInAppeals = (type: ApplicationTypeEnum): boolean => REGISTERED_IN_APPEALS.includes(type)
+
+/** Whether a signed submission to this endpoint is one of those registrations */
+export const isRegisteredInAppealsEndpoint = (submitEndpoint: string): boolean =>
+  REGISTERED_IN_APPEALS.some((type) => applicationConfigs[type]?.submitEndpoint === submitEndpoint)
 
 /** A closed category keeps its tab out of the application grid */
 export const isCategoryClosed = (category: ApplicationCategory): boolean => CLOSED_CATEGORIES.includes(category)

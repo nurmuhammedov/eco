@@ -3,7 +3,12 @@ import { useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { type ApplicationRow, ApplicationStatus, ApplicationStatusBadge } from '@/entities/application'
 import { AppealReturnedMark } from '@/entities/application/ui/appeal-returned-mark'
-import { getAppealTypeFilterOptions, getApplicationTitle, isKnownAppealType } from '@/entities/create-application'
+import {
+  type AppealTypeOption,
+  getApplicationTitle,
+  isKnownAppealType,
+  toAppealTypeFilterOptions,
+} from '@/entities/create-application'
 import { useApplicationList } from '@/features/application/application-table/hooks'
 import { DataTable, DataTableRowActions } from '@/shared/components/common/data-table'
 import { ExtendedColumnDef } from '@/shared/components/common/data-table/data-table'
@@ -16,6 +21,7 @@ import { UserRoles } from '@/shared/types/user'
 import type { OptionItem } from '@/shared/types/general'
 import { paramText } from '@/shared/lib/url-params'
 import { RegistrationMode } from '../model/registration-mode'
+import { appealListScope } from '../model/appeal-list-scope'
 
 /**
  * The backend takes a single `search`: nine or fourteen digits are matched
@@ -32,10 +38,11 @@ export const ApplicationTable = ({ mode }: { mode: RegistrationMode }) => {
   const isRegistration = mode === RegistrationMode.UNOFFICIAL
 
   const {
-    // A mode left in an old link would cross the two lists, so the page's own one wins
+    // A mode or group left in an old link would cross the two lists, so the page's own ones win
     paramsObject: {
       status = ApplicationStatus.ALL,
       mode: _linkMode,
+      group: _linkGroup,
       number: numberParam,
       ownerIdentity: identityParam,
       search: linkSearch,
@@ -61,16 +68,20 @@ export const ApplicationTable = ({ mode }: { mode: RegistrationMode }) => {
   const { appealType, ...restParams } = rest as Record<string, unknown>
   const safeAppealType = typeof appealType === 'string' && isKnownAppealType(appealType) ? appealType : undefined
 
+  const scope = appealListScope(mode, user?.role)
+
   const { data: applications = [], isLoading } = useApplicationList({
     ...restParams,
     appealType: safeAppealType,
     status: status !== ApplicationStatus.ALL ? status : '',
     search,
-    mode,
+    ...scope,
     startDate,
     endDate,
   })
 
+  // Only the types of this list's group can be filtered by
+  const { data: groupTypes } = useData<AppealTypeOption[]>('/appeals/types', true, { group: scope.group })
   const { data: officeSelect } = useData<OptionItem<number>[]>(`${API_ENDPOINTS.OFFICES}/select`)
   const { data: executorOptions } = useData<OptionItem<string>[]>(
     `${API_ENDPOINTS.USERS}/office-users/inspectors/select`
@@ -119,7 +130,7 @@ export const ApplicationTable = ({ mode }: { mode: RegistrationMode }) => {
         accessorKey: 'appealType',
         filterKey: 'appealType',
         filterType: 'select',
-        filterOptions: getAppealTypeFilterOptions(),
+        filterOptions: toAppealTypeFilterOptions(groupTypes),
         // Auto layout shrinks a wrapping column to its longest word, so the
         // longest text in the table was living in the narrowest column and
         // stretching every row to five lines.
@@ -174,7 +185,7 @@ export const ApplicationTable = ({ mode }: { mode: RegistrationMode }) => {
         ),
       },
     ]
-  }, [user, officeSelect, executorOptions, navigate, isRegistration])
+  }, [user, officeSelect, executorOptions, groupTypes, navigate, isRegistration])
 
   return <DataTable showFilters isLoading={isLoading} isPaginated data={applications} columns={columns || []} />
 }
