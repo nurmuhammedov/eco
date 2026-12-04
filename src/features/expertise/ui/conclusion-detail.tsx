@@ -119,6 +119,13 @@ export const ConclusionDetail = ({ isOld }: ConclusionDetailProps) => {
               title="Ekspertiza xulosasi:"
               value={detail?.filePath ? <FileLink url={detail?.filePath} /> : '-'}
             />
+            {/* The project documentation the expertise was conducted on; LH conclusions filed before it was asked have none */}
+            {(detail.type === ExpertiseTypeEnum.LH || detail.projectDocPath) && (
+              <DetailRow
+                title="Loyiha hujjati:"
+                value={detail.projectDocPath ? <FileLink url={detail.projectDocPath} /> : 'Mavjud emas'}
+              />
+            )}
             {detail.type === ExpertiseTypeEnum.XD && (
               <>
                 {isOld && (

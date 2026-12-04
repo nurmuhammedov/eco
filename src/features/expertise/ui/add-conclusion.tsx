@@ -9,7 +9,7 @@ import { createExpertiseApplication } from '@/entities/expertise/api/expertise.a
 import type { AddExpertiseFormValues } from '@/entities/expertise/model/expertise.types'
 import { addExpertiseSchema } from '@/entities/expertise/model/expertise.schema'
 import { ExpertiseTypeEnum, ExpertiseTypeOptions } from '@/entities/expertise/model/constants'
-import { toConclusionPayload } from '../model/conclusion-payload'
+import { filesNotAskedBy, toConclusionPayload } from '../model/conclusion-payload'
 import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/components/ui/form'
@@ -43,6 +43,7 @@ export const AddConclusion = () => {
       declarationFilePath: '',
       calculationLetterPath: '',
       informationNotePath: '',
+      projectDocPath: '',
     },
   })
 
@@ -68,6 +69,11 @@ export const AddConclusion = () => {
       toast.success('Muvaffaqiyatli saqlandi!', { richColors: true })
       navigate(-1)
       handleClearSearch()
+    },
+    // The backend names a missing project documentation by its check, `projectDocFileValid`, not by the field
+    onError: (error) => {
+      const message = (error as { errors?: Record<string, string> }).errors?.projectDocFileValid
+      if (message) form.setError('projectDocPath', { type: 'server', message })
     },
   })
 
@@ -337,7 +343,9 @@ export const AddConclusion = () => {
                         <Select
                           value={field.value}
                           onValueChange={(value) => {
-                            if (value) field.onChange(value)
+                            if (!value) return
+                            field.onChange(value)
+                            filesNotAskedBy(value as ExpertiseTypeEnum).forEach((name) => form.setValue(name, ''))
                           }}
                         >
                           <FormControl>
@@ -357,6 +365,31 @@ export const AddConclusion = () => {
                       </FormItem>
                     )}
                   />
+
+                  {/* The project documentation the expertise was conducted on: the backend asks it of every LH conclusion */}
+                  {watchedType === ExpertiseTypeEnum.LH && (
+                    <FormField
+                      control={form.control}
+                      name="projectDocPath"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col !gap-1">
+                          <FormLabel required>Loyiha hujjati</FormLabel>
+                          <FormControl>
+                            <InputFile
+                              name={field.name}
+                              form={form}
+                              uploadEndpoint="/attachments/conclusions"
+                              accept={[FileTypes.PDF]}
+                              buttonText="Faylni biriktirish"
+                              maxSize={10}
+                              showPreview
+                              showDownload
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  )}
 
                   {watchedType === ExpertiseTypeEnum.XD && (
                     <>

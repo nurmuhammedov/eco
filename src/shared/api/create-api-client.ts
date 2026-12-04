@@ -18,6 +18,30 @@ export type RequestOptions = Pick<AxiosRequestConfig, 'silentErrorStatuses'>
  */
 type ResponseShape = 'plain' | 'paginated' | 'blob'
 
+interface ErrorBody {
+  message?: string
+  errors?: Record<string, string>
+  data?: unknown
+}
+
+/**
+ * The messages of a refused request, keyed by what was wrong. The backend sends
+ * its validation messages in `data` (`{ message: 'Kerakli qatorlar to‘ldirilmadi',
+ * data: { projectDocFileValid: '…' } }`); `errors` is kept for any that still use it.
+ */
+const fieldErrorsOf = (body?: ErrorBody): Record<string, string> => {
+  if (body?.errors) return body.errors
+
+  const data = body?.data
+  const isFieldMessages =
+    !!data &&
+    typeof data === 'object' &&
+    !Array.isArray(data) &&
+    Object.values(data).every((value) => typeof value === 'string')
+
+  return isFieldMessages ? (data as Record<string, string>) : {}
+}
+
 /**
  * One client per backend. They only differ in which axios instance they speak
  * through, so the request logic - method mapping, the envelope and the thrown
@@ -55,14 +79,14 @@ export const createApiClient = (instance: AxiosInstance) => {
 
       return { success: true, status: response.status, data: response.data }
     } catch (error) {
-      const axiosError = error as AxiosError<{ message?: string; errors?: Record<string, string> }>
+      const axiosError = error as AxiosError<ErrorBody>
 
       // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw {
         data: null,
         success: false,
         status: axiosError.response?.status || 500,
-        errors: axiosError.response?.data?.errors || {},
+        errors: fieldErrorsOf(axiosError.response?.data),
         message:
           axiosError.response?.data?.message ||
           axiosError.message ||

@@ -57,8 +57,14 @@ export const addExpertiseSchema = z
     declarationFilePath: z.string().optional(),
     calculationLetterPath: z.string().optional(),
     informationNotePath: z.string().optional(),
+    projectDocPath: z.string().optional(),
   })
   .superRefine((data, ctx) => {
+    // The project documentation an LH conclusion was given on: the backend refuses the conclusion without it
+    if (data.type === ExpertiseTypeEnum.LH && !data.projectDocPath) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['projectDocPath'], message: FORM_ERROR_MESSAGES.required })
+    }
+
     if (data.type === ExpertiseTypeEnum.XD) {
       if (!data.declarationFilePath) {
         ctx.addIssue({

@@ -58,6 +58,8 @@ export interface ConclusionDetail {
   declarationRegistryNumber: string | null
   declarationRegistrationDate: string | null
   periodType: ConclusionPeriodType | null
+  /** The project documentation an LH conclusion was given on */
+  projectDocPath: string | null
 }
 
 /** ConclusionCount (`GET /conclusions/count`), named the way Jackson writes its getters */
@@ -84,11 +86,16 @@ export interface ConclusionPayload {
   declarationFilePath?: string
   calculationLetterPath?: string
   informationNotePath?: string
+  /** Required for an LH conclusion */
+  projectDocPath?: string
 }
 
 /** OldConclusionDto (`POST /conclusions/old`) */
 export interface OldConclusionPayload
-  extends Omit<ConclusionPayload, 'declarationFilePath' | 'calculationLetterPath' | 'informationNotePath'> {
+  extends Omit<
+    ConclusionPayload,
+    'declarationFilePath' | 'calculationLetterPath' | 'informationNotePath' | 'projectDocPath'
+  > {
   conclusionFilePath: string
   declarationFilePath: string
   calculationLetterPath: string
