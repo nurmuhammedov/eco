@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { InspectionDetail } from '@/entities/inspection/model/inspection.types'
 import type { RegistryChange } from '@/entities/registry'
-import { CloseRequestHeader, ClosedInspectionInfo } from './close-request-panel'
+import { CloseRequestHeader, ClosedInspectionInfo, RejectedCloseRequestInfo } from './close-request-panel'
 
 const hooks = vi.hoisted(() => ({
   role: 'REGIONAL',
@@ -18,13 +18,13 @@ vi.mock('@/shared/hooks', () => ({
   useAdd: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
-const request = (status: string): RegistryChange => ({
+const request = (status: string, description: string | null = null): RegistryChange => ({
   id: 'c1',
   belongId: 'i-1',
   belongType: 'CLOSE_INSPECTION',
   status: status as RegistryChange['status'],
   ownerIdentity: 204464640,
-  description: null,
+  description,
   executorId: 'u-1',
   executorName: 'Karimov Anvar',
   regionId: 5,
@@ -78,6 +78,22 @@ describe('CloseRequestHeader', () => {
     expect(requestLink()).not.toBeInTheDocument()
   })
 
+  it.each(['REGIONAL', 'MANAGER'])('tells the %s the request was rejected and leads to its page', (role) => {
+    hooks.role = role
+    renderWith(<CloseRequestHeader inspectionId="i-1" closeRequest={request('REJECTED')} />)
+
+    expect(screen.getByText('Yakunlash so‘rovi rad etilgan')).toBeInTheDocument()
+    expect(requestLink()).toHaveAttribute('href', '/register/change/inspections/i-1')
+    expect(screen.queryByRole('button', { name: /Qayta yuborish/ })).not.toBeInTheDocument()
+  })
+
+  it('shows the others nothing of a rejected request: to them the inspection simply goes on', () => {
+    hooks.role = 'INSPECTOR'
+    const { container } = renderWith(<CloseRequestHeader inspectionId="i-1" closeRequest={request('REJECTED')} />)
+
+    expect(container).toBeEmptyDOMElement()
+  })
+
   it('keeps the way to a confirmed request, and shows nothing without one', () => {
     const { unmount } = renderWith(<CloseRequestHeader inspectionId="i-1" closeRequest={request('COMPLETED')} />)
     expect(requestLink()).toBeInTheDocument()
@@ -86,6 +102,16 @@ describe('CloseRequestHeader', () => {
 
     const { container } = renderWith(<CloseRequestHeader inspectionId="i-1" closeRequest={null} />)
     expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('RejectedCloseRequestInfo', () => {
+  it('shows why the MANAGER turned the request down, and that the inspection goes on', () => {
+    renderWith(<RejectedCloseRequestInfo closeRequest={request('REJECTED', 'Asos yetarli emas')} />)
+
+    expect(screen.getByText('18.11.2026')).toBeInTheDocument()
+    expect(screen.getByText('Asos yetarli emas')).toBeInTheDocument()
+    expect(screen.getByText('Tekshiruv odatdagidek o‘tkaziladi')).toBeInTheDocument()
   })
 })
 

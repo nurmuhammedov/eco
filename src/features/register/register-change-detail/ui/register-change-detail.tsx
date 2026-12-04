@@ -117,9 +117,12 @@ const RegisterChangeDetail: FC = () => {
   /**
    * A request to close an inspection without conducting it. Like a restore
    * request it goes from the region straight to the committee's MANAGER, who
-   * confirms or returns it; the region fixes a returned one and sends it again.
+   * confirms or rejects it; a rejected request is closed and the inspection is
+   * conducted. Only a request returned before rejecting replaced returning is
+   * still fixed and sent again by the region.
    */
   const isCloseInspection = type === 'inspections' || changeDetail?.belongType === CLOSE_INSPECTION
+  const isCloseRejected = isCloseInspection && status === ApplicationStatus.REJECTED
   const canDecideClose =
     isCloseInspection && status === ApplicationStatus.IN_APPROVAL && user?.role === UserRoles.MANAGER
   const canResendClose =
@@ -175,7 +178,12 @@ const RegisterChangeDetail: FC = () => {
                 <ReturnChangeModal
                   changeId={changeId}
                   {...(isCloseInspection
-                    ? { title: 'Yakunlash so‘rovini qaytarmoqchimisiz?', onSuccess: refreshInspection }
+                    ? {
+                        action: 'reject' as const,
+                        title: 'Yakunlash so‘rovini rad etmoqchimisiz?',
+                        description: 'So‘rov rad etilgach, tekshiruv odatdagidek o‘tkaziladi.',
+                        onSuccess: refreshInspection,
+                      }
                     : {})}
                 />
               )}
@@ -226,6 +234,16 @@ const RegisterChangeDetail: FC = () => {
           <AlertDescription className="text-slate-700">
             So‘rov 30 kundan ortiq ijroda turgani sababli tizim tomonidan avtomatik bekor qilingan. O‘zgarishlar
             obyektga qo‘llanmagan.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {isCloseRejected && (
+        <Alert variant="destructive">
+          <Ban />
+          <AlertTitle>So‘rov rad etilgan</AlertTitle>
+          <AlertDescription>
+            Qo‘mita mas’ul xodimi tekshiruvni o‘tkazmasdan yakunlashni rad etgan: tekshiruv odatdagidek o‘tkaziladi.
           </AlertDescription>
         </Alert>
       )}
@@ -312,7 +330,11 @@ const RegisterChangeDetail: FC = () => {
                 )}
               >
                 <span className={cn('text-sm font-medium text-gray-500')}>
-                  {isRestore || isCloseInspection ? 'Qo‘mita izohi (qaytarish sababi):' : 'Qaytarish sababi:'}
+                  {isCloseRejected
+                    ? 'Qo‘mita izohi (rad etish sababi):'
+                    : isRestore || isCloseInspection
+                      ? 'Qo‘mita izohi (qaytarish sababi):'
+                      : 'Qaytarish sababi:'}
                 </span>
 
                 <SafeHtml

@@ -24,7 +24,11 @@ import { Badge } from '@/shared/components/ui/badge'
 import { useCloseRequest } from '@/features/inspections/hooks/use-close-request'
 import { isClosableStatus } from '@/features/inspections/model/close-request'
 import { CloseInspectionModal } from '@/features/inspections/ui/parts/close-inspection-modal'
-import { CloseRequestHeader, ClosedInspectionInfo } from '@/features/inspections/ui/parts/close-request-panel'
+import {
+  CloseRequestHeader,
+  ClosedInspectionInfo,
+  RejectedCloseRequestInfo,
+} from '@/features/inspections/ui/parts/close-request-panel'
 import type { AppealInfoData } from '@/entities/application'
 import type { ApiResponse } from '@/shared/types/api'
 import type {
@@ -55,7 +59,11 @@ const InspectionDetail = () => {
     closeRequest,
     isResolved: isCloseRequestResolved,
     isActive: isCloseRequested,
+    isRejected: isCloseRejected,
   } = useCloseRequest(inspectionId, !isOther && !!inspectionId)
+  // Why the MANAGER turned the request down is for the region that sent it and the MANAGER
+  const showCloseRejection =
+    !isOther && isCloseRejected && (user?.role === UserRoles.REGIONAL || user?.role === UserRoles.MANAGER)
   const isClosed = inspectionData?.status === InspectionStatus.CLOSED
   // The backend refuses the inspection's next steps while a request is open, and for good once it is closed
   const isCloseLocked = isClosed || isCloseRequested
@@ -158,6 +166,14 @@ const InspectionDetail = () => {
         {!isOther && isClosed && (
           <DetailCardAccordion.Item value="close_request" title="Tekshiruv o‘tkazilmasdan yakunlangan">
             <ClosedInspectionInfo inspection={inspectionData} />
+          </DetailCardAccordion.Item>
+        )}
+        {showCloseRejection && closeRequest && (
+          <DetailCardAccordion.Item
+            value="close_request"
+            title="Tekshiruvni o‘tkazmasdan yakunlash so‘rovi rad etilgan"
+          >
+            <RejectedCloseRequestInfo closeRequest={closeRequest} />
           </DetailCardAccordion.Item>
         )}
 

@@ -31,7 +31,8 @@ export const InspectionList: React.FC = () => {
       month = getDefaultYearAndMonthForInspections().month,
       belongType = 'HF',
       type = 'RISK_BASED',
-      closeStatus,
+      // The requests tab had sub-tabs once: an old link's pick is not the backend's to read
+      closeStatus: _closeStatus,
       ...rest
     },
   } = useCustomSearchParams()
@@ -45,7 +46,7 @@ export const InspectionList: React.FC = () => {
   const closeRequestStatus =
     user?.role === UserRoles.LEGAL || user?.role === UserRoles.INSPECTOR
       ? undefined
-      : closeRequestStatusOfTab(paramText(status), paramText(closeStatus))
+      : closeRequestStatusOfTab(paramText(status))
 
   const {
     data: inspections,

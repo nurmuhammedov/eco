@@ -7,7 +7,8 @@ import { invalidateEndpoint } from '@/shared/lib/query/endpoint-key'
 /**
  * Closing an inspection without conducting it. The region sends a request with
  * a basis file; the committee's MANAGER confirms it, and only then does the
- * inspection become CLOSED, or returns it to the region with a comment.
+ * inspection become CLOSED, or rejects it with a comment (REJECTED): the request
+ * is closed and the inspection is conducted after all.
  */
 export const CLOSE_INSPECTION = 'CLOSE_INSPECTION'
 
@@ -60,20 +61,12 @@ export const latestCloseSending = (logs: ChangeLogEntry[] = []) => {
 export type CloseSending = ReturnType<typeof latestCloseSending>
 
 /**
- * The sub-tabs of the open requests, by the status the request is in. The URL
- * carries the pick as `closeStatus`, apart from the other tabs' `subStatus`.
+ * The requests tab as the `closeRequestStatus` filter: only the requests still
+ * awaiting the MANAGER. A rejected one reaches the region as a notification
+ * that opens its page, so it has no list of its own.
  */
-export const CLOSE_REQUEST_SUB_TABS = [
-  { id: ApplicationStatus.IN_APPROVAL, name: 'Tasdiqlashda' },
-  { id: ApplicationStatus.IN_PROCESS, name: 'Qaytarilgan' },
-] as const
-
-/** The requests tab as the `closeRequestStatus` filter its sub-tab stands for; the first sub-tab until one is picked */
-export const closeRequestStatusOfTab = (tab?: string | null, closeStatus?: string | null) => {
-  if (tab !== InspectionStatus.CLOSE_REQUESTS) return undefined
-
-  return closeStatus === ApplicationStatus.IN_PROCESS ? ApplicationStatus.IN_PROCESS : ApplicationStatus.IN_APPROVAL
-}
+export const closeRequestStatusOfTab = (tab?: string | null) =>
+  tab === InspectionStatus.CLOSE_REQUESTS ? ApplicationStatus.IN_APPROVAL : undefined
 
 /**
  * What sending, confirming or returning a close request leaves stale: the

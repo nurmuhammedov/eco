@@ -1,6 +1,7 @@
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -22,15 +23,28 @@ const schema = z.object({
   description: z.string().min(1),
 })
 
+/**
+ * Both go to `/changes/{id}/return`. A request to close an inspection is not
+ * sent back by it but closed for good (REJECTED), so it is named for what it does.
+ */
+const ACTION_TEXTS = {
+  return: { button: 'Qaytarish', reason: 'Qaytarish sababi', placeholder: 'Qaytarish bo‘yicha izohni kiriting' },
+  reject: { button: 'Rad etish', reason: 'Rad etish sababi', placeholder: 'Rad etish sababini kiriting' },
+} as const
+
 interface Props {
   changeId: string
   /** The dialog's question, for a request that is not a change of registry data */
   title?: string
+  /** What the decision leads to, under the question */
+  description?: string
+  action?: keyof typeof ACTION_TEXTS
   /** For a request that changes more than the change-request pages show */
   onSuccess?: () => void
 }
 
-const ReturnChangeModal = ({ changeId, title, onSuccess }: Props) => {
+const ReturnChangeModal = ({ changeId, title, description, action = 'return', onSuccess }: Props) => {
+  const texts = ACTION_TEXTS[action]
   const [isShow, setIsShow] = useState(false)
   const queryClient = useQueryClient()
   const { mutateAsync, isPending } = useAdd(`/changes/${changeId}/return`)
@@ -60,11 +74,12 @@ const ReturnChangeModal = ({ changeId, title, onSuccess }: Props) => {
       open={isShow}
     >
       <DialogTrigger asChild>
-        <Button variant="destructive">Qaytarish</Button>
+        <Button variant="destructive">{texts.button}</Button>
       </DialogTrigger>
       <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>{title ?? 'O‘zgartirishga so‘rovni qaytarmoqchimisiz?'}</DialogTitle>
+          {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -73,14 +88,9 @@ const ReturnChangeModal = ({ changeId, title, onSuccess }: Props) => {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>Qaytarish sababi</FormLabel>
+                  <FormLabel required>{texts.reason}</FormLabel>
                   <FormControl>
-                    <Textarea
-                      className="resize-none"
-                      rows={7}
-                      placeholder="Qaytarish bo‘yicha izohni kiriting"
-                      {...field}
-                    />
+                    <Textarea className="resize-none" rows={7} placeholder={texts.placeholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

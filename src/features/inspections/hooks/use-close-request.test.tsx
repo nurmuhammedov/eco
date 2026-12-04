@@ -52,6 +52,15 @@ describe('useCloseRequest', () => {
     expect(returned.result.current).toMatchObject({ isInApproval: false, isReturned: true, isActive: true })
   })
 
+  it('lets the inspection go on once the MANAGER rejected the request', async () => {
+    answer({ id: 'c1', belongType: 'CLOSE_INSPECTION', status: 'REJECTED', description: 'Asos yetarli emas' })
+    const { result } = renderHook(() => useCloseRequest('i-1', true), { wrapper })
+
+    await waitFor(() => expect(result.current.isResolved).toBe(true))
+    expect(result.current.closeRequest?.description).toBe('Asos yetarli emas')
+    expect(result.current).toMatchObject({ isRejected: true, isInApproval: false, isReturned: false, isActive: false })
+  })
+
   it('keeps a confirmed request but no longer counts it as open', async () => {
     answer({ id: 'c1', belongType: 'CLOSE_INSPECTION', status: 'COMPLETED' })
     const { result } = renderHook(() => useCloseRequest('i-1', true), { wrapper })

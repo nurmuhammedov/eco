@@ -77,20 +77,13 @@ describe('latestCloseSending', () => {
 })
 
 describe('closeRequestStatusOfTab', () => {
-  it('turns the requests tab into the status its sub-tab stands for', () => {
-    expect(closeRequestStatusOfTab('CLOSE_REQUESTS', 'IN_APPROVAL')).toBe('IN_APPROVAL')
-    expect(closeRequestStatusOfTab('CLOSE_REQUESTS', 'IN_PROCESS')).toBe('IN_PROCESS')
-  })
-
-  it('opens on the requests awaiting approval', () => {
-    for (const closeStatus of ['', null, undefined, 'COMPLETED', 'ASSIGNED']) {
-      expect(closeRequestStatusOfTab('CLOSE_REQUESTS', closeStatus)).toBe('IN_APPROVAL')
-    }
+  it('lists in the requests tab only the requests awaiting the MANAGER', () => {
+    expect(closeRequestStatusOfTab('CLOSE_REQUESTS')).toBe('IN_APPROVAL')
   })
 
   it('leaves every other tab to the status filter', () => {
     for (const tab of ['ALL', 'NEW', 'CLOSED', 'ASSIGNED', '', null, undefined]) {
-      expect(closeRequestStatusOfTab(tab, 'IN_PROCESS')).toBeUndefined()
+      expect(closeRequestStatusOfTab(tab)).toBeUndefined()
     }
   })
 })

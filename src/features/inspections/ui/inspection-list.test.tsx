@@ -40,21 +40,22 @@ describe('InspectionList filters', () => {
     expect(params.status).toBeUndefined()
   })
 
-  it('asks the returned sub-tab for the requests turned back, for the region as for the MANAGER', () => {
+  it('asks the requests tab only for the requests awaiting the MANAGER, whatever sub-tab an old link names', () => {
     for (const role of ['REGIONAL', 'MANAGER']) {
-      mocks.role = role
-      const params = requested('status=CLOSE_REQUESTS&closeStatus=IN_PROCESS')
+      for (const closeStatus of ['IN_PROCESS', 'REJECTED']) {
+        mocks.role = role
+        const params = requested(`status=CLOSE_REQUESTS&closeStatus=${closeStatus}`)
 
-      expect(params.closeRequestStatus).toBe('IN_PROCESS')
-      expect(params.status).toBeUndefined()
-      // The sub-tab is the frontend's own: the backend is asked by closeRequestStatus alone
-      expect(params).not.toHaveProperty('closeStatus')
+        expect(params.closeRequestStatus).toBe('IN_APPROVAL')
+        expect(params.status).toBeUndefined()
+        expect(params).not.toHaveProperty('closeStatus')
+      }
     }
   })
 
   it('does not filter the other tabs by a sub-tab left in the address', () => {
-    expect(requested('status=ALL&closeStatus=IN_PROCESS')).toMatchObject({ closeRequestStatus: undefined })
-    expect(requested('status=ASSIGNED&subStatus=ASSIGNED&closeStatus=IN_PROCESS')).toMatchObject({
+    expect(requested('status=ALL&closeStatus=REJECTED')).toMatchObject({ closeRequestStatus: undefined })
+    expect(requested('status=ASSIGNED&subStatus=ASSIGNED&closeStatus=REJECTED')).toMatchObject({
       status: 'ASSIGNED',
       closeRequestStatus: undefined,
     })

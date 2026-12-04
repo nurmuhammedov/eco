@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -106,7 +106,8 @@ describe('RegisterChangeDetail for a request to close an inspection', () => {
     queryClient.setQueryData(endpointKey('/inspections', 'i-1'), { status: 'ASSIGNED' })
     renderPage()
 
-    expect(screen.getByRole('button', { name: 'Qaytarish' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Rad etish' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Qaytarish' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Tasdiqlash' }))
     expect(screen.getByText('Tekshiruv o‘tkazilmasdan yopiladi. Davom etasizmi?')).toBeInTheDocument()
 
@@ -114,6 +115,40 @@ describe('RegisterChangeDetail for a request to close an inspection', () => {
 
     expect(mocks.posted).toEqual(['/changes/c1/confirm'])
     expect(queryClient.getQueryState(endpointKey('/inspections', 'i-1'))?.isInvalidated).toBe(true)
+  })
+
+  it('lets the MANAGER reject it with a reason, saying the inspection goes on, and refreshes the inspection', async () => {
+    const user = userEvent.setup()
+    queryClient.setQueryData(endpointKey('/inspections', 'i-1'), { status: 'NEW' })
+    renderPage()
+
+    await user.click(screen.getByRole('button', { name: 'Rad etish' }))
+    const dialog = within(screen.getByRole('dialog'))
+    expect(dialog.getByText('Yakunlash so‘rovini rad etmoqchimisiz?')).toBeInTheDocument()
+    expect(dialog.getByText('So‘rov rad etilgach, tekshiruv odatdagidek o‘tkaziladi.')).toBeInTheDocument()
+    expect(dialog.getByText('Rad etish sababi')).toBeInTheDocument()
+
+    await user.type(dialog.getByPlaceholderText('Rad etish sababini kiriting'), 'Asos yetarli emas')
+    await user.click(dialog.getByRole('button', { name: 'Tasdiqlash' }))
+
+    await waitFor(() => expect(mocks.posted).toEqual(['/changes/c1/return']))
+    expect(queryClient.getQueryState(endpointKey('/inspections', 'i-1'))?.isInvalidated).toBe(true)
+  })
+
+  it('tells a rejected request apart, with the committee’s reason, and offers nothing more to do', () => {
+    for (const role of ['MANAGER', 'REGIONAL']) {
+      mocks.role = role
+      mocks.change = closeRequest('REJECTED', 'Asos yetarli emas')
+      const { unmount } = renderPage()
+
+      expect(screen.getByText('So‘rov rad etilgan')).toBeInTheDocument()
+      expect(screen.getByText('Qo‘mita izohi (rad etish sababi):')).toBeInTheDocument()
+      expect(screen.getByText('Asos yetarli emas')).toBeInTheDocument()
+      for (const name of [/Tasdiqlash/, /Rad etish/, /Qaytarish/, /Qayta yuborish/]) {
+        expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+      }
+      unmount()
+    }
   })
 
   it('shows the region its request waiting on the committee', () => {

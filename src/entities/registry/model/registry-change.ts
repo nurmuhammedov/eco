@@ -34,10 +34,12 @@ export interface RegistryChange {
  */
 export const isRestoreChange = (belongType?: string | null) => !!belongType?.startsWith('RESTORE_')
 
-/** A request in either of these is closed: nothing more is done with it, and a new one may be sent */
+/** A request in any of these is closed: nothing more is done with it, and a new one may be sent */
 const CLOSED_CHANGE_STATUSES: readonly (string | null | undefined)[] = [
   ApplicationStatus.COMPLETED,
   CHANGE_AUTO_CANCELLED,
+  // A request to close an inspection that the committee's MANAGER turned down: the inspection is conducted after all
+  ApplicationStatus.REJECTED,
 ]
 
 /** There is a request and it is still open, so the backend refuses another one for the record */

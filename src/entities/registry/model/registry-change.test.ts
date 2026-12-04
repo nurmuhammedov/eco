@@ -27,9 +27,10 @@ describe('isActiveChange', () => {
     }
   })
 
-  it('reads a confirmed and an auto-cancelled request as closed', () => {
+  it('reads a confirmed, an auto-cancelled and a rejected request as closed', () => {
     expect(isActiveChange({ status: 'COMPLETED' })).toBe(false)
     expect(isActiveChange({ status: 'AUTO_CANCELLED' })).toBe(false)
+    expect(isActiveChange({ status: 'REJECTED' })).toBe(false)
   })
 
   it('is false when there is no request', () => {

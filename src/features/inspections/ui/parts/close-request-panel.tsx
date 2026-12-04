@@ -29,14 +29,35 @@ export const ClosedInspectionInfo = ({ inspection }: { inspection?: InspectionDe
   </div>
 )
 
+/**
+ * Why the committee's MANAGER turned a request to close down, for the region and
+ * the MANAGER: the request is closed and the inspection is conducted after all.
+ */
+export const RejectedCloseRequestInfo = ({ closeRequest }: { closeRequest: RegistryChange }) => (
+  <div className="flex flex-col py-1">
+    <DetailRow title="So‘rov yuborilgan sana:" value={getDate(closeRequest.createdAt) || <EmptyValue />} />
+    <DetailRow
+      title="Rad etish sababi:"
+      value={
+        closeRequest.description ? (
+          <span className="whitespace-pre-line">{closeRequest.description}</span>
+        ) : (
+          <EmptyValue />
+        )
+      }
+    />
+    <DetailRow title="Natija:" value="Tekshiruv odatdagidek o‘tkaziladi" />
+  </div>
+)
+
 interface HeaderProps {
   inspectionId: string
   closeRequest: RegistryChange | null
 }
 
 /**
- * The open request at the head of the inspection's page, as the registry shows
- * a pending change on its records: where it stands, the way to its page for the
+ * The request at the head of the inspection's page, as the registry shows a
+ * pending change on its records: where it stands, the way to its page for the
  * region and the MANAGER, and sending it again once it came back. The MANAGER
  * decides on the request's own page.
  */
@@ -45,6 +66,7 @@ export const CloseRequestHeader = ({ inspectionId, closeRequest }: HeaderProps) 
 
   const isInApproval = closeRequest?.status === ApplicationStatus.IN_APPROVAL
   const isReturned = closeRequest?.status === ApplicationStatus.IN_PROCESS
+  const isRejected = closeRequest?.status === ApplicationStatus.REJECTED
   const canResend = isReturned && user?.role === UserRoles.REGIONAL
   const canOpen = user?.role === UserRoles.REGIONAL || user?.role === UserRoles.MANAGER
 
@@ -56,9 +78,15 @@ export const CloseRequestHeader = ({ inspectionId, closeRequest }: HeaderProps) 
   )
 
   // A confirmed request is kept too: its page tells who closed the inspection and when
-  if (!closeRequest || (!isInApproval && !isReturned && closeRequest.status !== ApplicationStatus.COMPLETED)) {
+  if (
+    !closeRequest ||
+    (!isInApproval && !isReturned && !isRejected && closeRequest.status !== ApplicationStatus.COMPLETED)
+  ) {
     return null
   }
+
+  // A rejected request concerns only the region and the MANAGER: to everyone else the inspection simply goes on
+  if (isRejected && !canOpen) return null
 
   return (
     <>
@@ -70,6 +98,11 @@ export const CloseRequestHeader = ({ inspectionId, closeRequest }: HeaderProps) 
       {isReturned && (
         <Badge variant="warning" className="py-2">
           Yakunlash so‘rovi qaytarilgan
+        </Badge>
+      )}
+      {isRejected && (
+        <Badge variant="error" className="py-2">
+          Yakunlash so‘rovi rad etilgan
         </Badge>
       )}
       {canResend && (

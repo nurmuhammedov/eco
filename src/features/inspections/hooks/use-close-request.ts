@@ -12,7 +12,9 @@ export const useCloseRequest = (inspectionId: string | undefined, enabled: boole
 
   const closeRequest = lastChange?.belongType === CLOSE_INSPECTION ? lastChange : null
   const isInApproval = closeRequest?.status === ApplicationStatus.IN_APPROVAL
+  // Only a request returned before the MANAGER's return became a rejection is left so
   const isReturned = closeRequest?.status === ApplicationStatus.IN_PROCESS
+  const isRejected = closeRequest?.status === ApplicationStatus.REJECTED
 
   return {
     closeRequest,
@@ -20,6 +22,8 @@ export const useCloseRequest = (inspectionId: string | undefined, enabled: boole
     isResolved,
     isInApproval,
     isReturned,
+    /** The MANAGER turned it down: the request is closed and the inspection is conducted after all */
+    isRejected,
     /** While a request is open the backend refuses the inspection's next steps */
     isActive: isInApproval || isReturned,
   }

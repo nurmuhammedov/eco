@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { InspectionWidget } from './inspection-widget'
 
@@ -12,7 +11,7 @@ const mocks = vi.hoisted(() => ({
     data: endpoint === '/inspections/count' ? { allCount: 12, closedCount: 4 } : undefined,
   })),
   usePaginatedData: vi.fn((_endpoint: string, params: Record<string, unknown>, _enabled?: boolean) => ({
-    totalElements: params.closeRequestStatus === 'IN_APPROVAL' ? 3 : params.closeRequestStatus === 'IN_PROCESS' ? 2 : 0,
+    totalElements: params.closeRequestStatus === 'IN_APPROVAL' ? 3 : 0,
   })),
 }))
 
@@ -47,25 +46,24 @@ beforeEach(() => {
 })
 
 describe('InspectionWidget close tabs', () => {
-  it.each(['MANAGER', 'REGIONAL'])('gives the %s every open request to close, counted together', (role) => {
+  it.each(['MANAGER', 'REGIONAL'])('gives the %s the requests to close awaiting a decision, counted', (role) => {
     mocks.role = role
     renderWidget()
 
     expect(screen.getByRole('tab', { name: /O‘tkazilmasdan yakunlanganlar\s*4/ })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: /Yakunlash so‘rovlari\s*5/ })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Yakunlash so‘rovlari\s*3/ })).toBeInTheDocument()
     expect(countCall('IN_APPROVAL')?.[2]).toBe(true)
-    expect(countCall('IN_PROCESS')?.[2]).toBe(true)
+    expect(countCall('IN_PROCESS')).toBeUndefined()
+    expect(countCall('REJECTED')).toBeUndefined()
   })
 
-  it('splits the open requests by their status, each with its count', async () => {
-    const user = userEvent.setup()
+  it('lists the requests with no sub-tabs: a rejected one reaches the region as a notification', () => {
     renderWidget('?status=CLOSE_REQUESTS')
 
-    expect(screen.getByRole('tab', { name: /Tasdiqlashda\s*3/ })).toHaveAttribute('aria-selected', 'true')
-    await user.click(screen.getByRole('tab', { name: /Qaytarilgan\s*2/ }))
-
-    expect(screen.getByTestId('address').textContent).toContain('closeStatus=IN_PROCESS')
-    expect(screen.getByRole('tab', { name: /Qaytarilgan\s*2/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: /Yakunlash so‘rovlari\s*3/ })).toHaveAttribute('aria-selected', 'true')
+    for (const name of [/Tasdiqlashda/, /Qaytarilgan/, /Rad etilgan/]) {
+      expect(screen.queryByRole('tab', { name })).not.toBeInTheDocument()
+    }
   })
 
   it('shows the others only the closed inspections', () => {
