@@ -1,4 +1,15 @@
-export type PreventionBelongType = 'HF' | 'ELEVATOR' | 'ATTRACTION' | 'IRS' | 'XRAY' | 'LPG_POWERED'
+export type PreventionBelongType =
+  | 'HF'
+  | 'ELEVATOR'
+  | 'ATTRACTION'
+  | 'IRS'
+  | 'XRAY'
+  | 'LPG_POWERED'
+  // Devices whose preventions began in December 2026: the months before have none
+  | 'CRANE'
+  | 'ESCALATOR'
+  | 'CABLEWAY'
+  | 'HOIST'
 
 export type PreventionStatus = 'NEW' | 'CONDUCTED' | 'CANCELLED'
 
@@ -37,6 +48,10 @@ export interface PreventionCount {
   attractionCount: number | null
   xrayCount: number | null
   lpgPoweredCount: number | null
+  craneCount: number | null
+  escalatorCount: number | null
+  cablewayCount: number | null
+  hoistCount: number | null
 }
 
 /** CountResByMonth (`GET /preventions/count/by-month`) */

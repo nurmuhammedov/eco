@@ -3,7 +3,7 @@ import { Badge } from '@/shared/components/ui/badge'
 import { useCustomSearchParams, useData } from '@/shared/hooks'
 import { useAuth } from '@/shared/hooks/use-auth'
 import { useRegionSelectQuery } from '@/shared/api/dictionaries'
-import type { PreventionCount } from '@/features/prevention/model/types'
+import type { PreventionBelongType, PreventionCount } from '@/features/prevention/model/types'
 import { UserRoles } from '@/shared/types/user'
 import { PreventionTable } from '@/features/prevention'
 import { TabsLayout } from '@/shared/layouts'
@@ -21,11 +21,16 @@ export const getRegionLabel = (name: string) => {
 }
 
 /** The prevention tabs and the figure of `/preventions/count` each one shows */
-const RISK_TYPES: { value: string; label: string; countKey: keyof PreventionCount }[] = [
+const RISK_TYPES: { value: PreventionBelongType; label: string; countKey: keyof PreventionCount }[] = [
   { value: 'HF', label: 'XICHO', countKey: 'hfCount' },
   { value: 'IRS', label: 'INM', countKey: 'irsCount' },
   { value: 'XRAY', label: 'Rentgen', countKey: 'xrayCount' },
   { value: 'ATTRACTION', label: 'Attraksion', countKey: 'attractionCount' },
+  // Only tower, bridge and gantry cranes have preventions
+  { value: 'CRANE', label: 'Kran', countKey: 'craneCount' },
+  { value: 'ESCALATOR', label: 'Eskalator', countKey: 'escalatorCount' },
+  { value: 'CABLEWAY', label: 'Osma arqonli yuruvchi yo‘l', countKey: 'cablewayCount' },
+  { value: 'HOIST', label: 'Yuk ko‘targich', countKey: 'hoistCount' },
 ]
 
 const ASSIGNMENT_STATUSES = [

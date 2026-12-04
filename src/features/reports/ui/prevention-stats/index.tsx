@@ -16,7 +16,17 @@ interface SectionCounts {
   conductedCount: number
 }
 
-type Section = 'hf' | 'irs' | 'elevator' | 'attraction' | 'xray' | 'lpgPowered'
+type Section =
+  | 'hf'
+  | 'irs'
+  | 'elevator'
+  | 'attraction'
+  | 'xray'
+  | 'lpgPowered'
+  | 'crane'
+  | 'escalator'
+  | 'cableway'
+  | 'hoist'
 
 /** ReportByPrevention */
 type RegionCounts = { regionName: string } & Record<Section, SectionCounts | null>
@@ -139,6 +149,10 @@ const PreventionStatsReport: React.FC = () => {
     createSectionColumns('INM', 'irs'),
     createSectionColumns('Attraksion', 'attraction'),
     createSectionColumns('Rentgen', 'xray'),
+    createSectionColumns('Kran', 'crane'),
+    createSectionColumns('Eskalator', 'escalator'),
+    createSectionColumns('Osma arqonli yuruvchi yo‘l', 'cableway'),
+    createSectionColumns('Yuk ko‘targich', 'hoist'),
   ]
 
   return (
